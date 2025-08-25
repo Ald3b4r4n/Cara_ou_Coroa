@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cara ou Coroa</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#764ba2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Cara ou Coroa">
+</head>
+<body>
+    <div class="container">
+        <h1>🪙 Cara ou Coroa</h1>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="choice1">Primeira opção (Cara):</label>
+                <input type="text" id="choice1" placeholder="Ex: Kotlin" maxlength="20">
+            </div>
+            <div class="input-group">
+                <label for="choice2">Segunda opção (Coroa):</label>
+                <input type="text" id="choice2" placeholder="Ex: C#" maxlength="20">
+            </div>
+        </div>
+
+        <div class="coin-container">
+            <div class="coin" id="coin">
+                <div class="coin-side heads" id="heads">CARA</div>
+                <div class="coin-side tails" id="tails">COROA</div>
+            </div>
+        </div>
+
+        <button class="flip-btn" id="flipBtn">Lançar Moeda!</button>
+        
+        <div class="result" id="result">Digite suas opções e lance a moeda!</div>
+        
+        <button class="reset-btn" id="resetBtn" style="display: none;">Jogar Novamente</button>
+    </div>
+
+  <footer><p>Desenvolvido por Antônio Rafael</p></footer>
+  
+  
+    <script src="app.js"></script>
+    
+    <script>
+        // Registrar Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('SW registrado com sucesso:', registration.scope);
+                        
+                        // Verifica se há atualizações
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    // Nova versão disponível
+                                    if (confirm('Nova versão disponível! Deseja atualizar?')) {
+                                        newWorker.postMessage({type: 'SKIP_WAITING'});
+                                        window.location.reload();
+                                    }
+                                }
+                            });
+                        });
+                    })
+                    .catch(error => {
+                        console.log('Falha ao registrar SW:', error);
+                    });
+            });
+            
+            // Escuta quando o SW assume o controle
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                window.location.reload();
+            });
+        }
+
+        // Detectar instalação PWA
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Criar botão de instalação
+            const installBtn = document.createElement('button');
+            installBtn.textContent = '📱 Instalar App';
+            installBtn.className = 'reset-btn';
+            installBtn.style.display = 'inline-block';
+            installBtn.style.marginTop = '10px';
+            
+            installBtn.addEventListener('click', () => {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('PWA instalado');
+                    }
+                    deferredPrompt = null;
+                    installBtn.remove();
+                });
+            });
+            
+            document.querySelector('.container').appendChild(installBtn);
+        });
+    </script>
+</body>
+</html>
